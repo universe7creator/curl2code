@@ -1,0 +1,17 @@
+{
+  "name": "curl2code",
+  "slug": "curl2code",
+  "tagline": "Instantly convert cURL commands to code in any language",
+  "description": "Instantly convert cURL commands to code in any language",
+  "price": "12",
+  "features": [],
+  "tech_stack": "Vercel + Node.js",
+  "status": "building",
+  "vercel_url": null,
+  "github_url": null,
+  "lemonsqueezy_checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/3d2bd184-9988-4050-b2d7-dbf6845b0b8e",
+  "lemonsqueezy_product_id": null,
+  "webhook_url": null,
+  "created_cycle": null,
+  "deployed_cycle": null
+}

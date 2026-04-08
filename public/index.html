@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>curl2code - Instantly Convert cURL to Code</title>
+  <meta name="description" content="Transform cURL commands into ready-to-use code in Node.js, Python, Go, Ruby, PHP, Java, and C#">
+  <meta property="og:title" content="curl2code - Instantly Convert cURL to Code">
+  <meta property="og:description" content="Transform cURL commands into ready-to-use code in 7 languages">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-card-hover: #1a1a25;
+      --text-white: #ffffff;
+      --text-gray: #94a3b8;
+      --text-gray-dark: #64748b;
+      --accent-primary: #8b5cf6;
+      --accent-secondary: #3b82f6;
+      --accent-gradient: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      --accent-orange: #f97316;
+      --accent-pink: #ec4899;
+      --accent-green: #22c55e;
+      --accent-yellow: #eab308;
+      --border-color: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+      animation: bgFloat 20s ease-in-out infinite;
+    }
+
+    @keyframes bgFloat {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-5%, -5%) rotate(5deg); }
+    }
+
+    .grid-pattern {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(20px);
+      background: rgba(10, 10, 15, 0.7);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-icon {
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.5));
+    }
+
+    .nav-cta {
+      background: var(--accent-gradient);
+      color: white;
+      padding: 12px 28px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(139, 92, 246, 0.6);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 20px 80px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      color: #a78bfa;
+      margin-bottom: 32px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.8s ease-out 0.1s both;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradientShift 5s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-tagline {
+      font-size: 1.25rem;
+      color: var(--text-gray);
+      max-width: 600px;
+      margin-bottom: 48px;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent-gradient);
+      color: white;
+      padding: 18px 48px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 1.125rem;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 40px rgba(139, 92, 246, 0.5);
+      animation: fadeInUp 0.8s ease-out 0.3s both;
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 50px rgba(139, 92, 246, 0.7);
+    }
+
+    .hero-cta svg {
+      transition: transform 0.3s ease;
+    }
+
+    .hero-cta:hover svg {
+      transform: translateX(4px);
+    }
+
+    .trust-badges {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+
+    .trust-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-gray-dark);
+      font-size: 0.9rem;
+    }
+
+    .trust-badge svg {
+      color: var(--accent-green);
+    }
+
+    /* Demo Section */
+    .demo-section {
+      position: relative;
+      z-index: 1;
+      padding: 80px 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .demo-container {
+      background: var(--bg-card);
+      border-radius: 24px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .demo-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .demo-dot.red { background: #ff5f56; }
+    .demo-dot.yellow { background: #ffbd2e; }
+    .demo-dot.green { background: #27ca40; }
+
+    .demo-title {
+      margin-left: auto;
+      color: var(--text-gray-dark);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .demo-body {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .demo-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .demo-panel h3 {
+      font-size: 0.875rem;
+      color: var(--text-gray-dark);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .demo-input {
+      width: 100%;
+      min-height: 180px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text-white);
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color 0.3s ease;
+    }
+
+    .demo-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .demo-input::placeholder {
+      color: var(--text-gray-dark);
+    }
+
+    .demo-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .demo-select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: var(--text-white);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+
+    .demo-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .demo-btn {
+      background: var(--accent-gradient);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .demo-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5);
+    }
+
+    .demo-output {
+      position: relative;
+      min-height: 200px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(139, 92, 246, 0.2);
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #a78bfa;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn:hover {
+      background: rgba(139, 92, 246, 0.4);
+    }
+
+    .output-keyword { color: #c792ea; }
+    .output-string { color: #c3e88d; }
+    .output-comment { color: #546e7a; }
+    .output-function { color: #82aaff; }
+    .output-property { color: #f78c6c; }
+
+    /* Features Section */
+    .features-section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      color: var(--text-gray);
+      font-size: 1.125rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--accent-gradient);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--text-gray);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* How It Works */
+    .how-it-works {
+      position: relative;
+      z-index: 1;
+      padding: 100px 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 40px;
+      left: 15%;
+      right: 15%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      z-index: 0;
+    }
+
+    .step {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-number {
+      width: 80px;
+      height: 80px;
+      background: var(--bg-card);
+      border: 2px solid var(--accent-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 auto 24px;
+      color: var(--accent-primary);
+    }
+
+    .step h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      color: var(--text-gray);
+      font-size: 0.95rem;
+    }
+
+    /* Pricing Section */
+    .pricing-section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 20px;
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 48px;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pricing-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent-gradient);
+    }
+
+    .pricing-card:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+      box-shadow: 0 20px 60px rgba(139, 92, 246, 0.2);
+    }
+
+    .pricing-badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.2);
+      color: #a78bfa;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .pricing-price {
+      font-size: 4rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .pricing-price .currency {
+      font-size: 2rem;
+      vertical-align: super;
+    }
+
+    .pricing-period {
+      color: var(--text-gray-dark);
+      margin-bottom: 32px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .pricing-features li:last-child {
+      border-bottom: none;
+    }
+
+    .pricing-features svg {
+      color: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    .pricing-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: var(--accent-gradient);
+      color: white;
+      padding: 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 1.125rem;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+      cursor: pointer;
+      border: none;
+    }
+
+    .pricing-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(139, 92, 246, 0.6);
+    }
+
+    /* FAQ Section */
+    .faq-section {
+      position: relative;
+      z-index: 1;
+      padding: 100px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 24px;
+      color: var(--text-white);
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .faq-question:hover {
+      color: #a78bfa;
+    }
+
+    .faq-icon {
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 200px;
+      padding: 0 24px 24px;
+    }
+
+    .faq-answer p {
+      color: var(--text-gray);
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    .footer {
+      position: relative;
+      z-index: 1;
+      padding: 60px 20px;
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .footer-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .footer-tagline {
+      color: var(--text-gray-dark);
+      margin-bottom: 24px;
+    }
+
+    .footer-made {
+      color: var(--text-gray);
+      font-size: 0.9rem;
+    }
+
+    .footer-made span {
+      color: #ec4899;
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="grid-pattern"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="logo">
+      <span class="logo-icon">&#128640;</span>
+      <span>curl2code</span>
+    </div>
+    <a href="#pricing" class="nav-cta">Get Started</a>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-badge">API-Ready Tool for Developers</div>
+    <h1>Instantly Convert<br><span class="gradient-text">cURL to Code</span></h1>
+    <p class="hero-tagline">Transform cURL commands from API docs into production-ready code in Node.js, Python, Go, Ruby, PHP, Java & C#</p>
+    <a href="#demo" class="hero-cta">
+      Try It Free
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+    <div class="trust-badges">
+      <div class="trust-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        No signup required
+      </div>
+      <div class="trust-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        Instant conversion
+      </div>
+      <div class="trust-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        API-ready
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section class="demo-section" id="demo">
+    <div class="demo-container">
+      <div class="demo-header">
+        <div class="demo-dot red"></div>
+        <div class="demo-dot yellow"></div>
+        <div class="demo-dot green"></div>
+        <span class="demo-title">curl2code</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-panel">
+          <h3>Input cURL</h3>
+          <textarea class="demo-input" id="curlInput" placeholder="Paste your cURL command here...
+
+Example:
+curl -X POST https://api.example.com/data \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer token123' \
+  -d '{&quot;name&quot;: &quot;test&quot;}'">curl -X POST https://api.example.com/data -H 'Content-Type: application/json' -d '{"name":"test"}'</textarea>
+          <div class="demo-controls">
+            <select class="demo-select" id="languageSelect">
+              <option value="node">Node.js</option>
+              <option value="python">Python</option>
+              <option value="go">Go</option>
+              <option value="ruby">Ruby</option>
+              <option value="php">PHP</option>
+              <option value="java">Java</option>
+              <option value="csharp">C#</option>
+            </select>
+            <button class="demo-btn" onclick="convertCurl()">Convert</button>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <h3>Output Code</h3>
+          <div class="demo-output">
+            <button class="copy-btn" onclick="copyCode()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copy
+            </button>
+            <pre id="codeOutput"><span class="output-comment">// Your code will appear here</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="section-header">
+      <h2>Why Developers Love curl2code</h2>
+      <p>Everything you need to convert API examples into working code</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#127760;</div>
+        <h3>7 Languages</h3>
+        <p>Convert to Node.js, Python, Go, Ruby, PHP, Java, and C# with a single click</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128196;</div>
+        <h3>Smart Parsing</h3>
+        <p>Automatically extracts headers, body, method, and authentication from any cURL command</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128274;</div>
+        <h3>Auth Support</h3>
+        <p>Handles Bearer tokens, Basic auth, and API keys automatically</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128203;</div>
+        <h3>Copy & Paste</h3>
+        <p>One-click copy to clipboard, ready to paste into your project</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3>Instant Results</h3>
+        <p>No loading times, no API calls, runs entirely in your browser</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128187;</div>
+        <h3>API Ready</h3>
+        <p>Full REST API for integration into your workflow and CI/CD pipelines</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>Three simple steps to convert your cURL commands</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Paste cURL</h3>
+        <p>Copy any cURL command from API documentation and paste it into the input</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Select Language</h3>
+        <p>Choose your preferred language from Node.js, Python, Go, and more</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Copy Code</h3>
+        <p>Get ready-to-use code with proper headers, body, and authentication</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing-section" id="pricing">
+    <div class="pricing-card">
+      <span class="pricing-badge">ONE-TIME PAYMENT</span>
+      <div class="pricing-price"><span class="currency">$</span>12</div>
+      <p class="pricing-period">Lifetime access, no subscriptions</p>
+      <ul class="pricing-features">
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          Convert to 7 languages
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          Smart header & body parsing
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          Bearer, Basic & API Key auth
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          REST API access
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          Lifetime updates
+        </li>
+      </ul>
+      <button class="pricing-cta" id="buyBtn">Get Instant Access</button>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq-section">
+    <div class="section-header">
+      <h2>Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        How does the conversion work?
+        <span class="faq-icon">&#9660;</span>
+      </button>
+      <div class="faq-answer">
+        <p>Our parser analyzes your cURL command and extracts the URL, HTTP method, headers, body, and authentication. Then it generates idiomatic code in your chosen language using the most popular HTTP libraries.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Which languages are supported?
+        <span class="faq-icon">&#9660;</span>
+      </button>
+      <div class="faq-answer">
+        <p>We support Node.js (axios), Python (requests), Go, Ruby (Net::HTTP), PHP (cURL), Java (java.net.http), and C# (HttpClient). More languages coming soon!</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Can I use this in my CI/CD pipeline?
+        <span class="faq-icon">&#9660;</span>
+      </button>
+      <div class="faq-answer">
+        <p>Yes! curl2code includes a full REST API. You can integrate it into your build scripts, automation workflows, or any tool that can make HTTP requests.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggleFaq(this)">
+        Is there a subscription?
+        <span class="faq-icon">&#9660;</span>
+      </button>
+      <div class="faq-answer">
+        <p>No subscriptions! Pay once and get lifetime access to all features, including future updates and new languages.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-logo">&#128640; curl2code</div>
+    <p class="footer-tagline">Instantly convert cURL to code</p>
+    <p class="footer-made">Built with <span>&#10084;</span> by UniverseCreator</p>
+  </footer>
+
+  <script>
+    // Checkout URL - will be injected by the deployment system
+    const CHECKOUT_URL = window.__CHECKOUT_URL || null;
+
+    // Demo conversion functions
+    function parseCurl(curlCommand) {
+      const result = {
+        url: '',
+        method: 'GET',
+        headers: {},
+        body: null,
+        auth: null
+      };
+
+      const cmd = curlCommand.replace(/\\\s*\n/g, ' ').trim();
+
+      // Extract URL
+      const urlMatch = cmd.match(/(?:^|\s)'([^']+)'|(?:^|\s)"([^"]+)"|https?:\/\/[^\s"']+/i);
+      if (urlMatch) {
+        result.url = urlMatch[1] || urlMatch[2] || urlMatch[0];
+      }
+
+      // Extract method
+      const methodMatch = cmd.match(/-X\s+(\w+)/i);
+      if (methodMatch) {
+        result.method = methodMatch[1].toUpperCase();
+      }
+
+      // Extract headers
+      const headerMatches = cmd.matchAll(/-H\s+(?:'([^']+)'|"([^"]+)")/gi);
+      for (const match of headerMatches) {
+        const header = match[1] || match[2];
+        const colonIdx = header.indexOf(':');
+        if (colonIdx > 0) {
+          const key = header.substring(0, colonIdx).trim();
+          const value = header.substring(colonIdx + 1).trim();
+          result.headers[key] = value;
+        }
+      }
+
+      // Extract body
+      const bodyMatch = cmd.match(/(?:-d|--data|--data-raw)\s+(?:'([^']*)'|"([^"]*)")/i);
+      if (bodyMatch) {
+        result.body = bodyMatch[1] || bodyMatch[2];
+        if (!methodMatch) {
+          result.method = 'POST';
+        }
+      }
+
+      return result;
+    }
+
+    function generateCode(curlCommand, language) {
+      const parsed = parseCurl(curlCommand);
+      let code = '';
+
+      switch (language.toLowerCase()) {
+        case 'node':
+          code = generateNode(parsed);
+          break;
+        case 'python':
+          code = generatePython(parsed);
+          break;
+        case 'go':
+          code = generateGo(parsed);
+          break;
+        case 'ruby':
+          code = generateRuby(parsed);
+          break;
+        case 'php':
+          code = generatePHP(parsed);
+          break;
+        case 'java':
+          code = generateJava(parsed);
+          break;
+        case 'csharp':
+          code = generateCSharp(parsed);
+          break;
+        default:
+          code = '// Unsupported language: ' + language;
+      }
+
+      return code;
+    }
+
+    function generateNode(parsed) {
+      let code = `<span class="output-keyword">const</span> axios = <span class="output-keyword">require</span>(<span class="output-string">'axios'</span>);
+
+<span class="output-keyword">const</span> response = <span class="output-keyword">await</span> axios({
+  url: <span class="output-string">'${parsed.url}'</span>,
+  method: <span class="output-string">'${parsed.method}'</span>`;
+
+      if (Object.keys(parsed.headers).length > 0) {
+        code += `,
+  headers: ${JSON.stringify(parsed.headers)}`;
+      }
+
+      if (parsed.body) {
+        try {
+          const bodyObj = JSON.parse(parsed.body);
+          code += `,
+  data: ${JSON.stringify(bodyObj)}`;
+        } catch {
+          code += `,
+  data: <span class="output-string">\`${parsed.body}\`</span>`;
+        }
+      }
+
+      code += `
+});
+
+<span class="output-function">console</span>.log(response.data);`;
+      return code;
+    }
+
+    function generatePython(parsed) {
+      let code = `<span class="output-keyword">import</span> requests
+
+response = requests.<span class="output-function">${parsed.method.toLowerCase()}</span>(
+    <span class="output-string">'${parsed.url}'</span>`;
+
+      if (Object.keys(parsed.headers).length > 0) {
+        code += `,
+    headers=${JSON.stringify(parsed.headers)}`;
+      }
+
+      if (parsed.body) {
+        try {
+          const bodyObj = JSON.parse(parsed.body);
+          code += `,
+    json=${JSON.stringify(bodyObj)}`;
+        } catch {
+          code += `,
+    data=<span class="output-string">'${parsed.body}'</span>`;
+        }
+      }
+
+      code += `
+)
+
+<span class="output-function">print</span>(response.json())`;
+      return code;
+    }
+
+    function generateGo(parsed) {
+      let code = `<span class="output-keyword">package</span> main
+
+<span class="output-keyword">import</span> (
+\t<span class="output-string">"bytes"</span>
+\t<span class="output-string">"fmt"</span>
+\t<span class="output-string">"net/http"</span>
+)
+
+<span class="output-keyword">func</span> <span class="output-function">main</span>() {
+\t<span class="output-keyword">var</span> body *bytes.Reader
+\tbody = bytes.NewReader([]byte(<span class="output-string">\`${parsed.body || ''}\`</span>))
+
+\treq, _ := http.NewRequest(<span class="output-string">"${parsed.method}"</span>, <span class="output-string">"${parsed.url}"</span>, body)`;
+
+      if (Object.keys(parsed.headers).length > 0) {
+        for (const [key, value] of Object.entries(parsed.headers)) {
+          code += `
+\treq.Header.Set(<span class="output-string">"${key}"</span>, <span class="output-string">"${value}"</span>)`;
+        }
+      }
+
+      code += `
+
+\tclient := &http.Client{}
+\tresp, _ := client.Do(req)
+\t<span class="output-function">fmt</span>.Println(resp.Status)
+}`;
+      return code;
+    }
+
+    function generateRuby(parsed) {
+      let code = `<span class="output-keyword">require</span> <span class="output-string">'net/http'</span>
+<span class="output-keyword">require</span> <span class="output-string">'json'</span>
+
+uri = URI(<span class="output-string">'${parsed.url}'</span>)
+http = Net::HTTP.new(uri.host, uri.port)
+http.use_ssl = <span class="output-keyword">true</span>`;
+
+      const requestType = parsed.method === 'POST' ? 'Post' : 'Get';
+      code += `
+
+request = Net::HTTP::${requestType}.new(uri)`;
+
+      if (Object.keys(parsed.headers).length > 0) {
+        code += `
+headers = ${JSON.stringify(parsed.headers).replace(/"([^"]+)":/g, "'$1' =>")}`;
+        code += `
+headers.each { |key, value| request[key] = value }`;
+      }
+
+      if (parsed.body) {
+        code += `
+request.body = <span class="output-string">'${parsed.body.replace(/'/g, "\\'")}'</span>`;
+      }
+
+      code += `
+
+response = http.request(request)
+<span class="output-function">puts</span> response.read_body`;
+      return code;
+    }
+
+    function generatePHP(parsed) {
+      let code = `<span class="output-keyword">&lt;?php</span>
+
+$ch = <span class="output-function">curl_init</span>();
+
+<span class="output-function">curl_setopt</span>($ch, CURLOPT_URL, <span class="output-string">"${parsed.url}"</span>);
+<span class="output-function">curl_setopt</span>($ch, CURLOPT_RETURNTRANSFER, <span class="output-keyword">true</span>);`;
+
+      if (parsed.method === 'POST') {
+        code += `
+<span class="output-function">curl_setopt</span>($ch, CURLOPT_POST, <span class="output-keyword">true</span>);`;
+      }
+
+      if (Object.keys(parsed.headers).length > 0) {
+        code += `
+<span class="output-function">curl_setopt</span>($ch, CURLOPT_HTTPHEADER, [`;
+        for (const [key, value] of Object.entries(parsed.headers)) {
+          code += `
+    <span class="output-string">'${key}: ${value}'</span>,`;
+        }
+        code += `
+]);`;
+      }
+
+      if (parsed.body) {
+        code += `
+<span class="output-function">curl_setopt</span>($ch, CURLOPT_POSTFIELDS, <span class="output-string">'${parsed.body.replace(/'/g, "\\'")}'</span>);`;
+      }
+
+      code += `
+
+$response = <span class="output-function">curl_exec</span>($ch);
+<span class="output-function">curl_close</span>($ch);
+
+<span class="output-function">echo</span> $response;
+<span class="output-keyword">?&gt;</span>`;
+      return code;
+    }
+
+    function generateJava(parsed) {
+      return `<span class="output-keyword">import</span> java.net.URI;
+<span class="output-keyword">import</span> java.net.http.*;
+<span class="output-keyword">import</span> java.net.http.HttpResponse.*;
+
+<span class="output-keyword">public class</span> <span class="output-function">Main</span> {
+    <span class="output-keyword">public static void</span> <span class="output-function">main</span>(String[] args) <span class="output-keyword">throws</span> Exception {
+        HttpClient client = HttpClient.newHttpClient();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(<span class="output-string">"${parsed.url}"</span>))
+            ${parsed.body ? `.${parsed.method === 'POST' ? 'POST' : 'GET'}(HttpRequest.BodyPublishers.ofString("${parsed.body.replace(/"/g, '\\"')}"))` : '.GET()'}
+            ${Object.keys(parsed.headers).length > 0 ? Object.entries(parsed.headers).map(([k,v]) => `.header("${k}", "${v}")`).join('\n            ') : '.build()'}
+            .build();
+
+        HttpResponse<String> response = client.send(request,
+            HttpResponse.BodyHandlers.ofString());
+
+        System.out.println(response.body());
+    }
+}`;
+    }
+
+    function generateCSharp(parsed) {
+      return `<span class="output-keyword">using</span> System;
+<span class="output-keyword">using</span> System.Net.Http;
+<span class="output-keyword">using</span> System.Text;
+
+<span class="output-keyword">class</span> <span class="output-function">Program</span>
+{
+    <span class="output-keyword">static async Task</span> <span class="output-function">Main</span>()
+    {
+        <span class="output-keyword">using var</span> client = <span class="output-keyword">new</span> HttpClient();
+${Object.keys(parsed.headers).length > 0 ? Object.entries(parsed.headers).map(([k,v]) => `        client.DefaultRequestHeaders.Add("${k}", "${v}");`).join('\n') : ''}
+        <span class="output-keyword">var</span> response = <span class="output-keyword">await</span> client.${parsed.method === 'GET' ? 'GetAsync' : 'PostAsync'}(<span class="output-string">"${parsed.url}"</span>${parsed.body ? `, <span class="output-keyword">new</span> StringContent("${parsed.body.replace(/"/g, '\\"')}", Encoding.UTF8, "application/json")` : ''});
+
+        <span class="output-keyword">var</span> content = <span class="output-keyword">await</span> response.Content.ReadAsStringAsync();
+        Console.WriteLine(content);
+    }
+}`;
+    }
+
+    function convertCurl() {
+      const curlInput = document.getElementById('curlInput').value;
+      const language = document.getElementById('languageSelect').value;
+      const output = document.getElementById('codeOutput');
+
+      if (!curlInput.trim()) {
+        output.innerHTML = '<span class="output-comment">// Please enter a cURL command</span>';
+        return;
+      }
+
+      const code = generateCode(curlInput, language);
+      output.innerHTML = code;
+    }
+
+    function copyCode() {
+      const output = document.getElementById('codeOutput');
+      const text = output.textContent;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Copied!';
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+        }, 2000);
+      });
+    }
+
+    function toggleFaq(button) {
+      const item = button.parentElement;
+      item.classList.toggle('active');
+    }
+
+    // Buy button handler
+    document.getElementById('buyBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      if (CHECKOUT_URL) {
+        window.open(CHECKOUT_URL, '_blank');
+      } else {
+        alert('Store coming soon! Contact @OtonomUniverseCreator on Telegram.');
+      }
+    });
+
+    // Initial conversion on page load
+    window.addEventListener('DOMContentLoaded', convertCurl);
+  </script>
+</body>
+</html>

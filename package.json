@@ -1,0 +1,14 @@
+{
+  "name": "curl2code",
+  "version": "1.0.0",
+  "description": "Instantly convert cURL commands to code in any language",
+  "main": "api/process.js",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "vercel-build": "echo 'Build complete'"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
